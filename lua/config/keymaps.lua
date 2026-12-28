@@ -19,5 +19,5 @@ map({ "n", "x" }, "X", '"_d', { desc = "Delete operator" })
 
 -- Terminal
 map({ "n", "t" }, "<C-g>", function()
-  Snacks.terminal.toggle()
+  Snacks.terminal.focus()
 end, { desc = "Toggle terminal" })
