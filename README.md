@@ -1,37 +1,27 @@
 # nvim-config
 
-Personal Neovim setup on [LazyVim](https://www.lazyvim.org), for Windows. Includes the Tokyo Night theme and C/C++, Python, Rust and TypeScript language support.
+Personal Neovim setup on [LazyVim](https://www.lazyvim.org) for Windows, macOS and Linux. Includes the Tokyo Night theme and C/C++, Python, Rust and TypeScript language support.
 Plugins, language servers and syntax parsers install themselves on first launch.
 
-## Setup on a new machine
+## Setup
 
-**1. Install the tools** (PowerShell):
-
-```powershell
-winget install -e --id Neovim.Neovim
-winget install -e --id Git.Git
-winget install -e --id BurntSushi.ripgrep.MSVC
-winget install -e --id sharkdp.fd
-winget install -e --id junegunn.fzf
-winget install -e --id JesseDuffield.lazygit
-winget install -e --id OpenJS.NodeJS.LTS      # Mason needs it for pyright and vtsls
-winget install -e --id Python.Python.3.13     # Mason needs it for ruff
-winget install -e --id Rustlang.Rustup        # then: rustup component add rust-analyzer
-winget install -e --id MSYS2.MSYS2            # then in MSYS2: pacman -S mingw-w64-ucrt-x86_64-gcc, add C:\msys64\ucrt64\bin to PATH
-cargo install tree-sitter-cli                 # nvim-treesitter needs it to build parsers
-```
-
-Install a [Nerd Font](https://www.nerdfonts.com) (e.g. JetBrainsMono Nerd Font) and select it in your terminal.
-
-**2. Clone the config:**
+**Windows** (PowerShell):
 
 ```powershell
-git clone https://github.com/ibarra000/nvim-config $env:LOCALAPPDATA\nvim
+irm https://raw.githubusercontent.com/ibarra000/nvim-config/main/install.ps1 | iex
 ```
 
-**3. Run `nvim`** and wait about a minute while everything installs. Restart once it finishes.
+**macOS** (needs [Homebrew](https://brew.sh)) **and Linux** (apt, dnf or pacman):
 
-> Starting over: delete `$env:LOCALAPPDATA\nvim-data` and run `nvim` again.
+```sh
+curl -fsSL https://raw.githubusercontent.com/ibarra000/nvim-config/main/install.sh | sh
+```
+
+This installs Neovim and every tool the config needs, then the config and its plugins. An existing Neovim config is backed up first. Run it again any time to update.
+
+Then install a [Nerd Font](https://www.nerdfonts.com) (e.g. JetBrainsMono Nerd Font), select it in your terminal, and run `nvim`. Leave it open for a minute the first time while language servers and parsers install.
+
+> Starting over: delete `$env:LOCALAPPDATA\nvim-data` (Windows) or `~/.local/share/nvim` (macOS/Linux) and run `nvim` again.
 
 ## Layout
 
@@ -39,6 +29,7 @@ git clone https://github.com/ibarra000/nvim-config $env:LOCALAPPDATA\nvim
 |---|---|
 | `lua/config/options.lua` | Editor settings: tabs (2 wide, not spaces), wrap, no relative numbers, separate system clipboard |
 | `lua/config/keymaps.lua` | Custom keymaps (below) |
+| `lua/plugins/hardtime.lua` | Hints for better motions (`:Hardtime report`) |
 | `lua/plugins/*.lua` | Plugin overrides and additions (each file returns a lazy.nvim spec) |
 | `lazyvim.json` | Enabled LazyVim extras (`lang.clangd`, `lang.python`, `lang.rust`, `lang.typescript`); manage with `:LazyExtras` |
 | `lazy-lock.json` | Pinned plugin versions |
@@ -55,7 +46,7 @@ Press `<leader>` and wait: which-key lists everything. `<leader>sk` searches all
 | `<leader>a` | Select all |
 | `gy` / `gp` | Copy to / paste from system clipboard |
 | `x` / `X` | Delete char / delete operator, without overwriting the yank |
-| `<C-g>` | Toggle terminal |
+| `<C-g>` | Focus terminal, or hide it if you are in it |
 | `<leader>L` | Lazy (plugin manager) |
 
 **LazyVim defaults worth knowing**
