@@ -57,6 +57,75 @@ linux_nvim() {
   fi
 }
 
+# Nerd Fonts made for terminals, one per line: download|name|homebrew name|original name
+font_list() {
+  curl -fsSL https://raw.githubusercontent.com/ryanoasis/nerd-fonts/master/bin/scripts/lib/fonts.json | awk -F'"' '
+    $2 == "unpatchedName" { original = $4 }
+    $2 == "patchedName" { name = $4 }
+    $2 == "folderName" { zip = $4 }
+    $2 == "caskName" { cask = $4 }
+    $2 == "isMonospaced" { mono = /true/ }
+    /^ *}/ { if (mono && zip != "NerdFontsSymbolsOnly") print zip "|" name "|" cask "|" original; mono = 0 }'
+}
+
+font_installed() {
+  for f in "$HOME"/Library/Fonts/*NerdFont* /Library/Fonts/*NerdFont*; do
+    [ -e "$f" ] && return 0
+  done
+  have fc-list && fc-list | grep -q 'Nerd Font'
+}
+
+# Sets FONT to a font_list line, or to nothing to skip. NERD_FONT=Hack (or none) answers in advance.
+choose_font() {
+  FONT=
+  # WSL uses the fonts installed in Windows
+  if grep -qi microsoft /proc/version 2>/dev/null; then return 0; fi
+  pick=${NERD_FONT:-}
+  if [ -z "$pick" ] && font_installed; then return 0; fi
+  case "$pick" in none | s | S) return 0 ;; esac
+  font_list >"$TMP/fonts" || true
+  [ -s "$TMP/fonts" ] || echo 'CascadiaMono|CaskaydiaMono|caskaydia-mono|Cascadia Mono' >"$TMP/fonts"
+
+  ask=
+  if [ -z "$pick" ] && (: </dev/tty) 2>/dev/null; then
+    ask=1
+    say "Choose a Nerd Font (previews: https://www.nerdfonts.com/font-downloads)"
+    awk -F'|' '{ printf "%3d) %-22s%s", NR, $2, NR % 3 ? "" : "\n" } END { if (NR % 3) print "" }' "$TMP/fonts"
+  fi
+  while :; do
+    if [ -n "$ask" ]; then
+      printf 'Number or name, s to skip [CaskaydiaMono]: '
+      read -r pick </dev/tty || pick=
+    fi
+    case "$pick" in s | S) return 0 ;; esac
+    FONT=$(awk -F'|' -v p="${pick:-CaskaydiaMono}" '
+      BEGIN { p = tolower(p); gsub(/ /, "", p) }
+      { o = tolower($4); gsub(/ /, "", o) }
+      p == NR "" || p == tolower($1) || p == tolower($2) || p == o { print; exit }' "$TMP/fonts")
+    [ -n "$FONT" ] && return 0
+    say "No font called '$pick'"
+    [ -n "$ask" ] || return 0
+  done
+}
+
+install_font() {
+  [ -n "$FONT" ] || return 0
+  IFS='|' read -r zip name cask _ <<EOF
+$FONT
+EOF
+  say "Installing $name Nerd Font"
+  if [ "$(uname -s)" = Darwin ]; then
+    brew install --cask "font-$cask-nerd-font" || return 1
+  else
+    dir="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/$zip"
+    curl -fsSL "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/$zip.zip" -o "$TMP/font.zip" || return 1
+    mkdir -p "$dir"
+    unzip -qo "$TMP/font.zip" '*NerdFont-*' -d "$dir" || return 1
+    if have fc-cache; then fc-cache -f "$dir"; fi
+  fi
+  FONT_DONE="$name Nerd Font"
+}
+
 main() {
   TMP=$(mktemp -d)
   trap 'rm -rf "$TMP"' EXIT
@@ -64,6 +133,9 @@ main() {
   OLDPATH=$PATH
   PATH="$BIN:$HOME/.cargo/bin:$PATH"
   export PATH
+
+  FONT_DONE=
+  choose_font
 
   say "Installing tools"
   case "$(uname -s)" in
@@ -78,6 +150,7 @@ main() {
       ;;
     *) die "unsupported OS: $(uname -s)" ;;
   esac
+  install_font || say "Could not install the font. Get it from https://www.nerdfonts.com"
   nvim_ok || die "Neovim 0.12 or newer is needed, found: $(nvim --version 2>/dev/null | head -n 1)"
 
   if ! have rustup; then
@@ -108,6 +181,7 @@ main() {
   nvim --headless '+Lazy! restore' +qa
 
   printf '\n'
+  [ -z "$FONT_DONE" ] || say "Set your terminal font to $FONT_DONE (it may be listed with NF instead of Nerd Font)."
   say "Done. Run 'nvim' and leave it open until language servers and parsers finish installing."
   case ":$OLDPATH:" in
     *":$BIN:"*) ;;

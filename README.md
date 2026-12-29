@@ -17,11 +17,13 @@ irm https://raw.githubusercontent.com/ibarra000/nvim-config/main/install.ps1 | i
 curl -fsSL https://raw.githubusercontent.com/ibarra000/nvim-config/main/install.sh | sh
 ```
 
-This installs Neovim and every tool the config needs, then the config and its plugins. An existing Neovim config is backed up first. Run it again any time to update.
+This installs Neovim, every tool the config needs and a [Nerd Font](https://www.nerdfonts.com/font-downloads) you pick from a list (for icons), then the config and its plugins. An existing Neovim config is backed up first. Run it again any time to update.
 
-Then install a [Nerd Font](https://www.nerdfonts.com) (e.g. JetBrainsMono Nerd Font), select it in your terminal, and run `nvim`. Leave it open for a minute the first time while language servers and parsers install.
+Then set your terminal font to the one you picked, e.g. `CaskaydiaMono NF` (Windows Terminal: `Ctrl+,` > your profile > Appearance) and run `nvim`. Leave it open for a minute the first time while language servers and parsers install.
 
 > Starting over: delete `$env:LOCALAPPDATA\nvim-data` (Windows) or `~/.local/share/nvim` (macOS/Linux) and run `nvim` again.
+
+> The font menu is skipped if you already have a Nerd Font. To add another, set `NERD_FONT` first: `$env:NERD_FONT = 'Hack'` (Windows) or `export NERD_FONT=Hack` (macOS/Linux).
 
 ## Layout
 

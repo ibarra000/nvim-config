@@ -3,6 +3,7 @@
 & {
   $repo = 'https://github.com/ibarra000/nvim-config'
   $conf = Join-Path $env:LOCALAPPDATA 'nvim'
+  $fontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
 
   function Say($msg) { Write-Host "==> $msg" -ForegroundColor Blue }
   function Have($cmd) { [bool](Get-Command $cmd -ErrorAction SilentlyContinue) }
@@ -11,7 +12,72 @@
       [Environment]::GetEnvironmentVariable('Path', 'User')
   }
 
+  # Returns the chosen font, or nothing to skip. $env:NERD_FONT = 'Hack' (or 'none') answers in advance.
+  function Select-NerdFont {
+    $pick = $env:NERD_FONT
+    if (-not $pick -and (Get-ChildItem $fontDir, "$env:WINDIR\Fonts" -Filter '*NerdFont*' -ErrorAction SilentlyContinue)) { return }
+    if ($pick -eq 'none') { return }
+    try {
+      $url = 'https://raw.githubusercontent.com/ryanoasis/nerd-fonts/master/bin/scripts/lib/fonts.json'
+      # Only the ones made for terminals
+      $fonts = @((Invoke-RestMethod $url -UseBasicParsing -ErrorAction Stop).fonts |
+        Where-Object { $_.isMonospaced -and $_.folderName -ne 'NerdFontsSymbolsOnly' })
+    } catch {
+      $fonts = @([pscustomobject]@{ folderName = 'CascadiaMono'; patchedName = 'CaskaydiaMono'; unpatchedName = 'Cascadia Mono' })
+    }
+
+    $ask = -not $pick
+    if ($ask) {
+      Say 'Choose a Nerd Font (previews: https://www.nerdfonts.com/font-downloads)'
+      for ($i = 0; $i -lt $fonts.Count; $i += 3) {
+        $row = foreach ($n in $i..([Math]::Min($i + 2, $fonts.Count - 1))) { '{0,3}) {1,-22}' -f ($n + 1), $fonts[$n].patchedName }
+        Write-Host (-join $row)
+      }
+    }
+    while ($true) {
+      if ($ask) { $pick = "$(Read-Host 'Number or name, s to skip [CaskaydiaMono]')".Trim() }
+      if ($pick -eq 's') { return }
+      if (-not $pick) { $pick = 'CaskaydiaMono' }
+      $name = $pick -replace ' '
+      for ($i = 0; $i -lt $fonts.Count; $i++) {
+        $f = $fonts[$i]
+        if ($name -in "$($i + 1)", $f.folderName, $f.patchedName, ($f.unpatchedName -replace ' ')) { return $f }
+      }
+      Write-Warning "No font called '$pick'"
+      if (-not $ask) { return }
+    }
+  }
+
+  # Installs for the current user only, so it needs no admin rights. Returns the font's name if it worked.
+  function Install-NerdFont($font) {
+    Say "Installing $($font.patchedName) Nerd Font"
+    $ProgressPreference = 'SilentlyContinue' # the progress bar makes downloads much slower
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) "nerdfont-$PID"
+    try {
+      New-Item -ItemType Directory -Force $tmp, $fontDir -ErrorAction Stop | Out-Null
+      $url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/$($font.folderName).zip"
+      Invoke-WebRequest $url -OutFile "$tmp\font.zip" -UseBasicParsing -ErrorAction Stop
+      Expand-Archive "$tmp\font.zip" $tmp -Force -ErrorAction Stop
+      $files = @(Get-ChildItem $tmp -Recurse | Where-Object { $_.Name -match 'NerdFont-(Regular|Bold|Italic|BoldItalic|Oblique|BoldOblique)\.(ttf|otf)$' })
+      if (-not $files) { throw 'no font files in the download' }
+      $gdi = Add-Type -Name Gdi -Namespace NerdFont -PassThru -MemberDefinition '[DllImport("gdi32.dll", CharSet = CharSet.Unicode)] public static extern int AddFontResource(string path);'
+      foreach ($file in $files) {
+        $dest = Join-Path $fontDir $file.Name
+        Copy-Item $file.FullName $dest -Force -ErrorAction Stop
+        Set-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts' "$($file.BaseName) (TrueType)" $dest -ErrorAction Stop
+        [void]$gdi::AddFontResource($dest)
+      }
+      return $font.patchedName
+    } catch {
+      Write-Warning "Could not install the font ($_). Get it from https://www.nerdfonts.com"
+    } finally {
+      Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+  }
+
   if (-not (Have winget)) { throw 'winget is missing. Install "App Installer" from the Microsoft Store.' }
+
+  $font = Select-NerdFont
 
   # Tools you already have are left alone (python is a Store shortcut on a fresh Windows, so test it)
   $packages = [ordered]@{
@@ -64,6 +130,8 @@
   Say 'Installing pinned plugin versions'
   nvim --headless '+Lazy! restore' +qa
 
+  if ($font) { $fontName = Install-NerdFont $font }
+
   # Rust on Windows normally links with Microsoft's tools, which rustup does not install
   $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
   $msvc = if (Test-Path $vswhere) {
@@ -75,5 +143,6 @@
   }
 
   Write-Host ''
+  if ($fontName) { Say "Set your terminal font to '$fontName NF' (Windows Terminal: Ctrl+, > your profile > Appearance)." }
   Say "Done. Open a new terminal, run 'nvim', and leave it open until language servers and parsers finish installing."
 }
