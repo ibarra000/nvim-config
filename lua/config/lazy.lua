@@ -15,7 +15,7 @@ require("lazy").setup({
   },
   defaults = { version = false }, -- latest commit; many plugins have outdated releases
   install = { colorscheme = { "sage", "habamax" } },
-  checker = { enabled = true, notify = false },
+  checker = { enabled = false, notify = false },
   performance = {
     rtp = { disabled_plugins = { "gzip", "tarPlugin", "tohtml", "zipPlugin" } },
   },
