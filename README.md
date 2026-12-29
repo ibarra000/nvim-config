@@ -1,6 +1,6 @@
 # nvim-config
 
-Personal Neovim setup on [LazyVim](https://www.lazyvim.org) for Windows, macOS and Linux. Includes the Tokyo Night theme and C/C++, Python, Rust and TypeScript language support.
+Personal Neovim setup on [LazyVim](https://www.lazyvim.org) for Windows, macOS and Linux. Includes the Sage theme and C/C++, Python, Rust and TypeScript language support.
 Plugins, language servers and syntax parsers install themselves on first launch.
 
 ## Setup
@@ -45,6 +45,7 @@ Press `<leader>` and wait: which-key lists everything. `<leader>sk` searches all
 | `<leader>h` / `<leader>l` | First / last non-blank character |
 | `<leader>a` | Select all |
 | `gy` / `gp` | Copy to / paste from system clipboard |
+| `gY` | Go to type definition (LazyVim uses `gy`) |
 | `x` / `X` | Delete char / delete operator, without overwriting the yank |
 | `<C-g>` | Focus terminal, or hide it if you are in it |
 | `<leader>L` | Lazy (plugin manager) |

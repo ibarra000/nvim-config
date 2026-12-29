@@ -1,19 +1,6 @@
-# LazyVim starter defaults
-tt.*
-.tests
-doc/tags
-debug
-.repro
-foo.*
 *.log
-data
-
-# OS junk
+*.sw[op]
+*~
+.DS_Store
 Thumbs.db
 desktop.ini
-.DS_Store
-
-# Editor swap/backup files
-*.swp
-*.swo
-*~

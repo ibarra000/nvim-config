@@ -3,15 +3,10 @@
 
 local opt = vim.opt
 
-opt.number = true
 opt.relativenumber = false
-opt.ignorecase = true
-opt.smartcase = true
 opt.hlsearch = false
 opt.wrap = true
 opt.breakindent = true
-opt.tabstop = 2
-opt.shiftwidth = 2
 opt.expandtab = false
 opt.winborder = "rounded"
 

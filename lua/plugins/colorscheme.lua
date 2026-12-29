@@ -7,6 +7,8 @@ return {
     "LazyVim/LazyVim",
     opts = { colorscheme = "sage" },
   },
+  { "folke/tokyonight.nvim", enabled = false },
+  { "catppuccin/nvim", name = "catppuccin", enabled = false },
   {
     "vimcolorschemes/sage.nvim",
     lazy = false,
@@ -21,9 +23,6 @@ return {
         -- Popups, messages and info diagnostics
         DiagnosticInfo = { fg = green },
         DiagnosticVirtualTextInfo = { fg = green },
-        NoiceCmdlineIcon = { fg = green },
-        NoiceCmdlinePopupBorder = { fg = green },
-        NoiceCmdlinePopupTitle = { fg = green },
         WhichKeyGroup = { fg = green },
         -- Git change markers
         Changed = { fg = khaki },

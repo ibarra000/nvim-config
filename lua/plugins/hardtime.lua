@@ -2,7 +2,6 @@
 return {
   "m4xshen/hardtime.nvim",
   event = "VeryLazy",
-  dependencies = { "MunifTanjim/nui.nvim" },
   opts = {
     restriction_mode = "hint", -- suggest, never block keys
     disable_mouse = false,
