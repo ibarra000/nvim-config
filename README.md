@@ -31,6 +31,7 @@ Then set your terminal font to the one you picked, e.g. `CaskaydiaMono NF` (Wind
 |---|---|
 | `lua/config/options.lua` | Editor settings: tabs (2 wide, not spaces), wrap, no relative numbers, separate system clipboard |
 | `lua/config/keymaps.lua` | Custom keymaps (below) |
+| `colors/night.lua` | Night mode: Sage converted to warm reds, almost no blue |
 | `lua/plugins/hardtime.lua` | Hints for better motions (`:Hardtime report`) |
 | `lua/plugins/*.lua` | Plugin overrides and additions (each file returns a lazy.nvim spec) |
 | `lazyvim.json` | Enabled LazyVim extras (`lang.clangd`, `lang.python`, `lang.rust`, `lang.typescript`); manage with `:LazyExtras` |
@@ -51,6 +52,7 @@ Press `<leader>` and wait: which-key lists everything. `<leader>sk` searches all
 | `x` / `X` | Delete char / delete operator, without overwriting the yank |
 | `<C-g>` | Focus terminal, or hide it if you are in it |
 | `<leader>L` | Lazy (plugin manager) |
+| `<leader>uR` | Night mode on / off (remembered between sessions) |
 
 **LazyVim defaults worth knowing**
 

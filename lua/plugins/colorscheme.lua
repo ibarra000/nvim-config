@@ -5,7 +5,12 @@ local teal = "#7fb3a6"
 return {
   {
     "LazyVim/LazyVim",
-    opts = { colorscheme = "sage" },
+    opts = {
+      colorscheme = function()
+        -- Night mode is remembered between sessions (see <leader>uR in keymaps.lua)
+        vim.cmd.colorscheme(vim.uv.fs_stat(vim.fn.stdpath("state") .. "/night") and "night" or "sage")
+      end,
+    },
   },
   { "folke/tokyonight.nvim", enabled = false },
   { "catppuccin/nvim", name = "catppuccin", enabled = false },

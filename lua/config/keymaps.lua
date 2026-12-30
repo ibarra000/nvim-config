@@ -21,3 +21,20 @@ map({ "n", "x" }, "X", '"_d', { desc = "Delete operator" })
 map({ "n", "t" }, "<C-g>", function()
   Snacks.terminal.focus()
 end, { desc = "Toggle terminal" })
+
+-- Night mode (colors/night.lua). A marker file remembers it between sessions
+local night = vim.fn.stdpath("state") .. "/night"
+Snacks.toggle({
+  name = "Night Mode",
+  get = function()
+    return vim.g.colors_name == "night"
+  end,
+  set = function(on)
+    if on then
+      vim.fn.writefile({}, night)
+    else
+      vim.fn.delete(night)
+    end
+    vim.cmd.colorscheme(on and "night" or "sage")
+  end,
+}):map("<leader>uR")
